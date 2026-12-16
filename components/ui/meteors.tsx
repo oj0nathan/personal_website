@@ -1,4 +1,9 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
+
+type MeteorStyle = { left: string; animationDelay: string; animationDuration: string }
 
 export const Meteors = ({
   number,
@@ -7,10 +12,22 @@ export const Meteors = ({
   number?: number
   className?: string
 }) => {
-  const meteors = new Array(number || 20).fill(true)
+  // Random values are generated after mount so server and client HTML match.
+  const [styles, setStyles] = useState<MeteorStyle[]>([])
+
+  useEffect(() => {
+    setStyles(
+      Array.from({ length: number || 20 }, () => ({
+        left: Math.floor(Math.random() * (400 - -400) + -400) + "px",
+        animationDelay: Math.random() * (0.8 - 0.2) + 0.2 + "s",
+        animationDuration: Math.floor(Math.random() * (10 - 2) + 2) + "s",
+      })),
+    )
+  }, [number])
+
   return (
     <>
-      {meteors.map((el, idx) => (
+      {styles.map((style, idx) => (
         <span
           key={"meteor" + idx}
           className={cn(
@@ -18,12 +35,7 @@ export const Meteors = ({
             "before:content-[''] before:absolute before:top-1/2 before:transform before:-translate-y-[50%] before:w-[50px] before:h-[1px] before:bg-gradient-to-r before:from-[#64748b] before:to-transparent",
             className,
           )}
-          style={{
-            top: 0,
-            left: Math.floor(Math.random() * (400 - -400) + -400) + "px",
-            animationDelay: Math.random() * (0.8 - 0.2) + 0.2 + "s",
-            animationDuration: Math.floor(Math.random() * (10 - 2) + 2) + "s",
-          }}
+          style={{ top: 0, ...style }}
         ></span>
       ))}
     </>

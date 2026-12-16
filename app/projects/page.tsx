@@ -45,10 +45,10 @@ const prints: PictureRailItem[] = [
   },
   {
     id: "macro-dashboard",
-    title: "Macro Intelligence Dashboard",
-    artist: "Data engineering",
+    title: "Macro Flows Monitor",
+    artist: "Macro dashboard",
     description:
-      "A cloud-hosted macro monitoring system built to replace expensive terminal workflows with automated data pipelines, Postgres storage, and Grafana analytics.",
+      "A free, auto-refreshing macro terminal: rate regimes, the priced Fed path, curve and cross-asset regimes, FX, gold and AI-trade factor flows, rebuilt from public data every few hours.",
     image: "/images/bloomberg-terminal.png",
     aspect: 16 / 9,
     accent: "#0ea5e9",

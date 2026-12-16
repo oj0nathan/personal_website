@@ -46,8 +46,26 @@ function HoverBackground({ className, objectCount = 12, children, colors = {}, .
     restDelta: 0.1,
   })
 
-  const animatedObjects = React.useMemo(
-    () =>
+  // Random layout is generated after mount so server and client HTML match.
+  const objectsKey = objects.join(",")
+  const [animatedObjects, setAnimatedObjects] = React.useState<
+    {
+      id: number
+      x: number
+      y: number
+      size: number
+      color: string
+      delay: number
+      shape: string
+      floatDirection: number
+      breathDuration: number
+      parallaxStrength: number
+      baseRotation: number
+    }[]
+  >([])
+
+  React.useEffect(() => {
+    setAnimatedObjects(
       Array.from({ length: objectCount }, (_, i) => {
         const shape = Math.random() > 0.5 ? "circle" : "square"
         return {
@@ -64,8 +82,9 @@ function HoverBackground({ className, objectCount = 12, children, colors = {}, .
           baseRotation: Math.random() * 360,
         }
       }),
-    [objectCount, objects],
-  )
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [objectCount, objectsKey])
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!isHovered) return

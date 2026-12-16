@@ -2,8 +2,117 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Github } from "lucide-react"
 import { motion } from "framer-motion"
+
+const LIVE_URL = "https://oj0nathan-macro-flows-monitor.vercel.app/"
+const REPO_URL = "https://github.com/oj0nathan/macro-flows-monitor"
+
+type Shot = {
+  src: string
+  width: number
+  height: number
+  title: string
+  caption: string
+  anchor: string
+}
+
+const shots: Shot[] = [
+  {
+    src: "/images/macro-flows/policy.png",
+    width: 2120,
+    height: 1086,
+    title: "Policy & short rates",
+    caption:
+      "What fed funds futures price for each FOMC meeting, run through the CME FedWatch method, with the implied policy path compared against 1 day, 1 week and 1 month ago.",
+    anchor: "policy",
+  },
+  {
+    src: "/images/macro-flows/decomp.png",
+    width: 2120,
+    height: 906,
+    title: "Rate decomposition",
+    caption:
+      "Every yield split into its real (TIPS) and breakeven legs. Which leg is moving tells you whether it's a growth/Fed story or an inflation story.",
+    anchor: "decomp",
+  },
+  {
+    src: "/images/macro-flows/curve.png",
+    width: 2120,
+    height: 1011,
+    title: "Curve regimes",
+    caption:
+      "Bull/bear steepener and flattener regimes across every spread on the nominal, real and breakeven curves, plus what has historically followed the current regime.",
+    anchor: "curve",
+  },
+  {
+    src: "/images/macro-flows/cross.png",
+    width: 2120,
+    height: 1242,
+    title: "Cross-asset regimes",
+    caption:
+      "The S&P 500, 10Y yield and dollar classified into 8 macro regimes through time, from easy-money risk-on to tightening shock.",
+    anchor: "cross",
+  },
+  {
+    src: "/images/macro-flows/equities.png",
+    width: 2120,
+    height: 1127,
+    title: "Equities vs global rates",
+    caption:
+      "S&P 500 futures returns attributed to US, German, Japanese and UK 10Y yield moves plus a residual, with rolling R² showing how rates-driven the market is.",
+    anchor: "equities",
+  },
+  {
+    src: "/images/macro-flows/fx.png",
+    width: 2120,
+    height: 1292,
+    title: "FX breadth & rate differentials",
+    caption:
+      "Is the dollar moving, or everyone else? Dollar breadth across 6 majors, its share of FX movement, and each cross split into USD and other-currency strength.",
+    anchor: "fx",
+  },
+  {
+    src: "/images/macro-flows/storm.png",
+    width: 2120,
+    height: 1217,
+    title: "Bonds · stocks · oil",
+    caption:
+      "Co-movement regime of the long bond, S&P 500 and crude futures: when one factor drives all three, bonds stop diversifying a portfolio.",
+    anchor: "storm",
+  },
+  {
+    src: "/images/macro-flows/factors.png",
+    width: 2120,
+    height: 1674,
+    title: "Factor flows · the AI trade",
+    caption:
+      "Single-stock return attribution across hyperscalers, chips, memory, equipment and networking names, split into market, sector, sub-industry and company-specific flows.",
+    anchor: "factors",
+  },
+]
+
+const sources = [
+  ["FRED (St. Louis Fed)", "US nominal and TIPS real yields, EFFR, SOFR, target range"],
+  ["Yahoo Finance", "MOVE, GVZ, S&P 500, DXY, gold, oil, FX, fed funds futures (ZQ)"],
+  ["CFTC Commitments of Traders", "10Y leveraged-fund and gold managed-money positioning"],
+  ["Bank of England · Bundesbank · Japan MoF", "Gilt, Bund and JGB yields"],
+]
+
+const fade = (delay: number) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay },
+})
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <h2 className="text-3xl md:text-4xl font-serif text-white mb-6 tracking-tight">{children}</h2>
+      <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-transparent mb-8" />
+    </>
+  )
+}
 
 export default function MacroDashboardPage() {
   return (
@@ -20,244 +129,119 @@ export default function MacroDashboardPage() {
           <span>Back to Projects</span>
         </Link>
 
-        {/* Hero Title */}
-        <motion.header initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+        {/* Hero */}
+        <motion.header {...fade(0)}>
+          <p className="text-xs tracking-[0.3em] uppercase text-blue-400/80 mb-4">Free macro intelligence · live</p>
           <h1 className="text-5xl md:text-7xl font-serif text-white mb-6 tracking-tight leading-[1.05]">
-            Macro Intelligence{" "}
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-blue-600">Dashboard</span>
+            Macro Flows{" "}
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-blue-600">Monitor</span>
           </h1>
-
-          {/* Subtitle */}
           <p className="text-xl md:text-2xl text-white/60 font-light mb-8 max-w-4xl leading-relaxed">
-            Cloud-hosted monitoring system replacing expensive terminal workflows with automated pipelines and real-time
-            analytics
+            Rate regimes, the priced Fed path, curve regimes, cross-asset linkage, equities, gold, FX and AI-trade factor
+            flows, rebuilt from free public data every few hours.
           </p>
+
+          <div className="flex flex-wrap gap-3 mb-12">
+            <a
+              href={LIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-md bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-400 transition-colors"
+            >
+              Open the live monitor <ArrowUpRight className="w-4 h-4" />
+            </a>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-2.5 text-sm font-medium text-white/80 hover:border-blue-400/60 hover:text-white transition-colors"
+            >
+              <Github className="w-4 h-4" /> Source on GitHub
+            </a>
+          </div>
         </motion.header>
 
-        {/* TL;DR - Visual Centerpiece */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mb-20"
+        {/* Hero screenshot */}
+        <motion.a
+          {...fade(0.1)}
+          href={LIVE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative block mb-20 rounded-xl overflow-hidden border border-white/10 hover:border-blue-500/50 transition-colors shadow-[0_0_80px_-20px_rgba(59,130,246,0.35)]"
         >
-          <h2 className="text-3xl md:text-4xl font-serif text-white mb-6 tracking-tight">TL;DR</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-transparent mb-8" />
+          <Image
+            src="/images/macro-flows/hero.png"
+            alt="Macro Flows Monitor overview: regime tape for the 10Y, gold, 2s10s, cross-asset, S&P, bond-stock-oil and sector regimes, above the 10Y rate regime gauges"
+            width={2160}
+            height={1140}
+            priority
+            className="w-full h-auto transition-transform duration-500 group-hover:scale-[1.01]"
+          />
+        </motion.a>
 
+        {/* TL;DR */}
+        <motion.section {...fade(0.15)} className="mb-20">
+          <SectionTitle>TL;DR</SectionTitle>
           <div className="space-y-6 text-base md:text-lg text-white/70 leading-relaxed">
             <p>
-              <strong className="text-white font-semibold">Built:</strong> Cloud-hosted macro terminal covering
-              Inflation/Rates/Credit/Growth
+              <strong className="text-white font-semibold">Built:</strong> A free, auto-refreshing macro terminal with 10
+              sections, from the US 10Y rate regime to single-stock factor flows in the AI trade
             </p>
             <p>
-              <strong className="text-white font-semibold">Trust:</strong> Daily refresh + last refresh timestamp +
-              series count
+              <strong className="text-white font-semibold">Read at a glance:</strong> A regime tape up top, then every
+              chart comes with what it measures, where it is now, why it matters and what each outcome means
             </p>
             <p>
-              <strong className="text-white font-semibold">Workflow:</strong> Snapshot → Drivers → History (Grafana
-              layout)
+              <strong className="text-white font-semibold">Trust:</strong> Rebuilt every 3 hours; if a source fails, that
+              section keeps its last good data and is flagged as stale
             </p>
             <p>
-              <strong className="text-white font-semibold">Stack:</strong> FRED → Python ingest → Postgres → Grafana
+              <strong className="text-white font-semibold">Stack:</strong> GitHub Actions → Python models → static JSON →
+              Vercel, with draggable, zoomable TradingView Lightweight Charts
             </p>
           </div>
         </motion.section>
 
-        {/* Live Dashboards */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-20"
-        >
-          <h2 className="text-3xl md:text-4xl font-serif text-white mb-6 tracking-tight">Live Dashboards</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-transparent mb-8" />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <a
-              href="https://johoblogs.grafana.net/public-dashboards/b4f40f43ced7454fa2849b5bd0b762c7"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative h-[280px] rounded-lg overflow-hidden border border-white/10 hover:border-blue-500/50 transition-all duration-300"
-            >
-              {/* Bloomberg Terminal Background */}
-              <div className="absolute inset-0">
-                <Image src="/images/image.png" alt="Inflation dashboard preview" fill className="object-cover" />
-              </div>
-
-              {/* Dark Overlay - goes from 90% to 20% on hover */}
-              <div className="absolute inset-0 bg-black/90 group-hover:bg-black/20 transition-all duration-300" />
-
-              {/* Simplified content */}
-              <div className="relative h-full p-6 flex flex-col justify-center">
-                <h3 className="text-2xl font-semibold text-blue-400 mb-3">INFLATION</h3>
-                <p className="text-white/80 text-sm">Is core CPI peaking or still accelerating?</p>
-              </div>
-            </a>
-
-            <a
-              href="https://johoblogs.grafana.net/public-dashboards/d9037fde5d724f0bac168173a009bb87"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative h-[280px] rounded-lg overflow-hidden border border-white/10 hover:border-violet-500/50 transition-all duration-300"
-            >
-              {/* Background Image */}
-              <div className="absolute inset-0">
-                <Image
-                  src="/images/credit-dashboard.png"
-                  alt="Credit dashboard preview"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              {/* Dark Overlay */}
-              <div className="absolute inset-0 bg-black/90 group-hover:bg-black/20 transition-all duration-300" />
-
-              {/* Simplified content */}
-              <div className="relative h-full p-6 flex flex-col justify-center">
-                <h3 className="text-2xl font-semibold text-violet-400 mb-3">CREDIT</h3>
-                <p className="text-white/80 text-sm">Are IG-HY spreads widening or compressing?</p>
-              </div>
-            </a>
-
-            <a
-              href="https://johoblogs.grafana.net/public-dashboards/7c3710fda3744d95aae8a845cecb68da"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative h-[280px] rounded-lg overflow-hidden border border-white/10 hover:border-emerald-500/50 transition-all duration-300"
-            >
-              {/* Background Image */}
-              <div className="absolute inset-0">
-                <Image src="/images/rates-dashboard.png" alt="Rates dashboard preview" fill className="object-cover" />
-              </div>
-
-              {/* Dark Overlay */}
-              <div className="absolute inset-0 bg-black/90 group-hover:bg-black/20 transition-all duration-300" />
-
-              {/* Simplified content */}
-              <div className="relative h-full p-6 flex flex-col justify-center">
-                <h3 className="text-2xl font-semibold text-emerald-400 mb-3">RATES</h3>
-                <p className="text-white/80 text-sm">Where is the yield curve inverting?</p>
-              </div>
-            </a>
-
-            <a
-              href="https://johoblogs.grafana.net/public-dashboards/27795f6f06cf44ba9856c9e5b94f0108"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative h-[280px] rounded-lg overflow-hidden border border-white/10 hover:border-amber-500/50 transition-all duration-300"
-            >
-              {/* Background Image */}
-              <div className="absolute inset-0">
-                <Image
-                  src="/images/growth-dashboard.png"
-                  alt="Growth dashboard preview"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              {/* Dark Overlay */}
-              <div className="absolute inset-0 bg-black/90 group-hover:bg-black/20 transition-all duration-300" />
-
-              {/* Simplified content */}
-              <div className="relative h-full p-6 flex flex-col justify-center">
-                <h3 className="text-2xl font-semibold text-amber-400 mb-3">GROWTH</h3>
-                <p className="text-white/80 text-sm">Is employment data signaling slowdown or resilience?</p>
-              </div>
-            </a>
-          </div>
-        </motion.section>
-
-        {/* Key Visuals */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="mb-20"
-        >
-          <h2 className="text-3xl md:text-4xl font-serif text-white mb-6 tracking-tight">Key Visuals</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-transparent mb-8" />
-
-          {/* ERD Diagram - Full Width */}
-          <div className="mb-12">
-            <div className="relative rounded-lg overflow-hidden border border-white/10 bg-white">
-              <Image
-                src="/images/macro-erd-diagram.png"
-                alt="Database ERD showing modular schema design"
-                width={1200}
-                height={600}
-                className="w-full h-auto"
-              />
-            </div>
-            <p className="text-sm text-white/50 italic mt-4 leading-relaxed">
-              Modular database schema with separate tables for CPI, Credit, Rates, and Growth series
-            </p>
-          </div>
-
-          {/* Dashboard Screenshots - 3 columns */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="flex flex-col">
-              <div className="relative h-[400px] rounded-lg overflow-hidden border border-white/10 mb-4">
-                <Image
-                  src="/images/credit-dashboard.png"
-                  alt="Credit dashboard with spreads and bond metrics"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <p className="text-sm text-white/50 italic leading-relaxed">
-                Credit dashboard displaying IG-HY spreads, issuance data, and corporate bond metrics
-              </p>
-            </div>
-
-            <div className="flex flex-col">
-              <div className="relative h-[400px] rounded-lg overflow-hidden border border-white/10 mb-4">
-                <Image
-                  src="/images/rates-dashboard.png"
-                  alt="Rates dashboard showing yield curves and Treasury data"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <p className="text-sm text-white/50 italic leading-relaxed">
-                Rates dashboard with Treasury curves, decomposition, and curve regime indicators
-              </p>
-            </div>
-
-            <div className="flex flex-col">
-              <div className="relative h-[400px] rounded-lg overflow-hidden border border-white/10 mb-4">
-                <Image
-                  src="/images/growth-dashboard.png"
-                  alt="Growth dashboard with employment and GDP metrics"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <p className="text-sm text-white/50 italic leading-relaxed">
-                Growth dashboard tracking employment, GDP components, and leading indicators
-              </p>
-            </div>
+        {/* Screenshots */}
+        <motion.section {...fade(0.2)} className="mb-20">
+          <SectionTitle>Inside the Monitor</SectionTitle>
+          <div className="space-y-16">
+            {shots.map((shot) => (
+              <figure key={shot.src}>
+                <a
+                  href={`${LIVE_URL}#${shot.anchor}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block rounded-lg overflow-hidden border border-white/10 hover:border-blue-500/50 transition-colors"
+                >
+                  <Image
+                    src={shot.src}
+                    alt={`${shot.title} section of the Macro Flows Monitor`}
+                    width={shot.width}
+                    height={shot.height}
+                    sizes="(min-width: 1024px) 960px, 100vw"
+                    className="w-full h-auto"
+                  />
+                </a>
+                <figcaption className="mt-4">
+                  <span className="text-white font-semibold">{shot.title}.</span>{" "}
+                  <span className="text-sm md:text-base text-white/55 leading-relaxed">{shot.caption}</span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </motion.section>
 
         {/* Why I Built This */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mb-20"
-        >
-          <h2 className="text-3xl md:text-4xl font-serif text-white mb-6 tracking-tight">Why I Built This</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-transparent mb-8" />
-
+        <motion.section {...fade(0.25)} className="mb-20">
+          <SectionTitle>Why I Built This</SectionTitle>
           <div className="space-y-6 text-base text-white/70 leading-relaxed max-w-3xl">
             <p>
-              As a macro analyst, I wanted access to clean data, keeping it updated, and building a repeatable process.
+              As a macro analyst I wanted the views a terminal gives you, like the priced Fed path, what is driving a
+              yield move or whether the dollar or everyone else is moving, without paying for a terminal.
             </p>
             <p>
-              I first prototyped this as a{" "}
+              This is the third version. I first prototyped it as a{" "}
               <a
                 href="https://globalmacrodashboard.streamlit.app/"
                 target="_blank"
@@ -265,35 +249,35 @@ export default function MacroDashboardPage() {
                 className="text-blue-400 hover:text-blue-300 underline"
               >
                 Streamlit dashboard
-              </a>{" "}
-              to explore ideas quickly. It worked, but I realized a real workflow needs a time-series database and a
-              reliable visualization layer.
-            </p>
-            <p>
-              I also tried building parts of this in Excel, but once you scale to many time series, Excel becomes slow
-              and fragile (large files, long refresh times, and unstable formulas). So I rebuilt it as a production-lite
-              macro data stack: automated ingestion → Postgres → Grafana.
+              </a>
+              , then rebuilt it as a FRED → Postgres → Grafana stack. Both stored data well but mostly showed levels. The
+              Macro Flows Monitor turns the same free data into regimes and attributions, so each chart answers a
+              question instead of just plotting a series.
             </p>
           </div>
         </motion.section>
 
-        {/* Architecture Hint */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mb-12"
-        >
+        {/* How it works */}
+        <motion.section {...fade(0.3)} className="mb-12">
           <div className="p-6 bg-white/[0.02] border border-white/10 rounded-lg">
-            <h3 className="text-lg font-semibold text-white/90 mb-4">Architecture</h3>
-            <p className="text-white/70 text-sm leading-relaxed mb-4">
-              Python scripts pull series from FRED based on a catalog table, upsert observations into Postgres, refresh
-              materialized views, and serve analytics to Grafana. Daily cron job handles automated updates with
-              idempotent upserts.
+            <h3 className="text-lg font-semibold text-white/90 mb-4">How it works</h3>
+            <p className="font-mono text-xs md:text-sm text-blue-300/90 mb-4 overflow-x-auto whitespace-nowrap">
+              GitHub Actions (every 3h) → scripts/build.py → public/data.json → Vercel redeploy
             </p>
-            <p className="text-white/60 text-xs">
-              Stack: Python • PostgreSQL • Grafana • Docker • FRED API • DigitalOcean
+            <p className="text-white/70 text-sm leading-relaxed mb-6">
+              A Python build script pulls free data, runs the regime and attribution models, and writes a single JSON
+              file. The site itself is static HTML, CSS and JavaScript with no build step, so it is fast and costs
+              nothing to host. No API keys are needed for any source.
             </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {sources.map(([name, use]) => (
+                <div key={name} className="rounded-md border border-white/5 bg-white/[0.02] p-3">
+                  <p className="text-sm text-white/90">{name}</p>
+                  <p className="text-xs text-white/50 mt-1">{use}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-white/40 text-xs mt-6">For research and education only, not investment advice.</p>
           </div>
         </motion.section>
       </div>
