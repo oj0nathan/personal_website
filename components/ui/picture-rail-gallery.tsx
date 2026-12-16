@@ -673,6 +673,19 @@ export function PictureRailGallery({
     return best;
   }
 
+  // The card the pointer is really over, by asking the browser; the position-based guess in nearest()
+  // can pick a neighbour on the scrolling rail, so it is only the fallback (e.g. over a card's hanger).
+  function frameAt(clientX: number, clientY: number) {
+    const frame = document.elementFromPoint(clientX, clientY)?.closest("[data-frame]");
+    if (!frame || !stageRef.current?.contains(frame)) return null;
+    const index = Number(frame.getAttribute("data-frame"));
+    return Number.isInteger(index) ? index : null;
+  }
+
+  function under(clientX: number, clientY: number) {
+    return frameAt(clientX, clientY) ?? nearest(clientX, clientY);
+  }
+
   function aim(index: number, clientX: number) {
     const stage = stageRef.current;
     const shape = live.current.shapes[index];
@@ -723,9 +736,12 @@ export function PictureRailGallery({
       return;
     }
     if (event.pointerType !== "mouse" || lay.carousel || live.current.openIndex !== null) return;
-    const hit = nearest(event.clientX, event.clientY);
+    const direct = frameAt(event.clientX, event.clientY);
+    const hit = direct ?? nearest(event.clientX, event.clientY);
     const now = live.current.active;
-    if (now !== null && hit !== now && stage) {
+    // Keep the lifted card lit while the pointer is still within its enlarged width, but never
+    // over another card: whichever card is directly under the pointer wins.
+    if (now !== null && hit !== now && direct === null && stage) {
       const shape = live.current.shapes[now];
       const box = stage.getBoundingClientRect();
       const local = event.clientX - box.left;
@@ -737,7 +753,7 @@ export function PictureRailGallery({
 
   const onPointerDown = (event: React.PointerEvent) => {
     if (event.button !== 0) return;
-    const hit = nearest(event.clientX, event.clientY);
+    const hit = under(event.clientX, event.clientY);
     const now = stamp(event);
     pendingOpen.current = -1;
     pointer.current = { id: event.pointerId, index: hit ?? -1, x: event.clientX, y: event.clientY, moved: false, kind: event.pointerType, swipe: 0, lastX: event.clientX, lastT: now, v: 0, pan: pan.current };
@@ -775,10 +791,13 @@ export function PictureRailGallery({
       choose(next);
       return;
     }
-    if (cancelled || p.moved || p.index < 0) return;
+    if (cancelled || p.moved) return;
     stop();
-    if ((p.kind !== "mouse" || lay.carousel) && live.current.active !== p.index) choose(p.index);
-    else pendingOpen.current = p.index;
+    // Touch and the carousel bring a card forward on the first tap; otherwise a clean click opens
+    // whichever card the browser says was clicked (see the frame's onClick), even if the nearest-card
+    // guess from the rail's positions picked its neighbour.
+    if ((p.kind !== "mouse" || lay.carousel) && p.index >= 0 && live.current.active !== p.index) choose(p.index);
+    else pendingOpen.current = Math.max(p.index, 0);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -917,7 +936,7 @@ export function PictureRailGallery({
                   className="pointer-events-auto absolute cursor-pointer rounded-[2px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-ring"
                   style={{ left: 0, top, width: w, height: h }}
                   onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
-                  onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
+                  onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending !== -1) open(i); }}
                 >
                   <span ref={(node) => { tilts.current[i] = node; }} data-tilt className="absolute block" style={{ left: (-(SUPERSAMPLE - 1) * w) / 2, top: (-(SUPERSAMPLE - 1) * h) / 2, width: w * SUPERSAMPLE, height: h * SUPERSAMPLE, transform: `scale(${1 / SUPERSAMPLE})` }}>
                     <span className="absolute inset-0 block" style={{ zoom: SUPERSAMPLE }}>
