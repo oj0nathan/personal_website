@@ -116,8 +116,18 @@ export function Bookshelf({ books }: { books: BookSummary[] }) {
         {visible.map((book) => (
           <li key={book.slug}>
             <Link href={`/books/${book.slug}`} className="group/card block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-4 focus-visible:ring-offset-[#030303]">
-              <div className="flex justify-center">
-                <Book image={book.cover} alt={`Cover of ${book.title}`} depth={8} color="#1f2937" tilt={34} peek className="[--book-width:132px] sm:[--book-width:150px] lg:[--book-width:164px]" />
+              {/* Books stand on a common baseline at their real shape, so covers aren't cropped and titles line up. */}
+              <div className="flex h-[220px] items-end justify-center sm:h-[250px] lg:h-[274px]">
+                <Book
+                  image={book.cover}
+                  aspect={book.coverAspect ? Math.max(book.coverAspect, 0.6) : undefined}
+                  alt={`Cover of ${book.title}`}
+                  depth={8}
+                  color="#1f2937"
+                  tilt={34}
+                  peek
+                  className="[--book-width:132px] sm:[--book-width:150px] lg:[--book-width:164px]"
+                />
               </div>
               <div className="mt-5 space-y-1.5 px-1">
                 <h2 className="line-clamp-3 font-serif text-lg leading-snug text-white group-hover/card:text-blue-300">{book.title}</h2>

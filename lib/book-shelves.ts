@@ -16,6 +16,8 @@ export type Book = {
   finished: string | null
   notion: string
   cover: string
+  /** Cover width ÷ height; null when there is no cover. */
+  coverAspect: number | null
   review: Block[]
 }
 

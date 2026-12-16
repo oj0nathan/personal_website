@@ -112,6 +112,8 @@ for (const row of await rows()) {
     finished: date ? date[1].start_date : null,
     notion: SITE + "/" + row.id.replace(/-/g, ""),
     cover: "",
+    /** Cover width ÷ height, so the shelf can show the whole cover. */
+    coverAspect: null,
     review: [],
   }
   try {
@@ -125,6 +127,8 @@ for (const row of await rows()) {
       if (!res.ok) throw new Error("cover " + res.status)
       const webp = await sharp(Buffer.from(await res.arrayBuffer())).rotate().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
       fs.writeFileSync(path.join(coverDir, slug + ".webp"), webp)
+      const { width, height } = await sharp(webp).metadata()
+      book.coverAspect = Math.round((width / height) * 1000) / 1000
       book.cover = "/books/" + slug + ".webp"
     }
   } catch (e) {

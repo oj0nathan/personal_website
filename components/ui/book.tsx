@@ -13,6 +13,8 @@ interface BookProps {
   width?: number
   /** A cover image filling the front of the book, under the spine shading. */
   image?: string
+  /** Width ÷ height of the book, e.g. the cover image's, so the whole cover shows. Default 49/60. */
+  aspect?: number
   alt?: string
   /** How far the book turns on hover, in degrees. Default 20. */
   tilt?: number
@@ -25,7 +27,7 @@ interface BookProps {
 const EASE = "cubic-bezier(.2,.8,.2,1)"
 
 export function Book(props: BookProps) {
-  const { children, color = "#f50537", depth, texture, variant = "default", textColor, illustration, width, image, alt = "", tilt = 20, peek = false, className } = props
+  const { children, color = "#f50537", depth, texture, variant = "default", textColor, illustration, width, image, aspect, alt = "", tilt = 20, peek = false, className } = props
   const hover = `rotateY(-${tilt}deg) scale(${(1 + tilt * 0.0033).toFixed(3)}) translateX(-${(tilt * 0.4).toFixed(1)}px) translateY(-${(tilt * 0.2).toFixed(1)}px)`
   return (
     <div
@@ -47,8 +49,8 @@ export function Book(props: BookProps) {
         style={{ transition: `transform 600ms ${EASE}, opacity 600ms ${EASE}` }}
       />
       <div
-        className="relative aspect-[49/60] w-fit min-w-[calc(var(--book-width))] rotate-0 [container-type:inline-size] [transform-style:preserve-3d] group-hover:[transform:var(--book-hover)]"
-        style={{ transition: `transform 600ms ${EASE}` }}
+        className="relative w-fit min-w-[calc(var(--book-width))] rotate-0 [container-type:inline-size] [transform-style:preserve-3d] group-hover:[transform:var(--book-hover)]"
+        style={{ aspectRatio: aspect ?? 49 / 60, transition: `transform 600ms ${EASE}` }}
       >
         {peek && (
           // The pages under the cover, seen when it swings open.
