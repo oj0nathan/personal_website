@@ -120,8 +120,8 @@ export function Bookshelf({ books }: { books: BookSummary[] }) {
                 <Book image={book.cover} alt={`Cover of ${book.title}`} depth={8} color="#1f2937" tilt={34} peek className="[--book-width:132px] sm:[--book-width:150px] lg:[--book-width:164px]" />
               </div>
               <div className="mt-5 space-y-1.5 px-1">
-                <h2 className="line-clamp-2 font-serif text-lg leading-snug text-white group-hover/card:text-blue-300">{book.title}</h2>
-                <p className="line-clamp-1 text-sm text-white/50">{book.author}</p>
+                <h2 className="line-clamp-3 font-serif text-lg leading-snug text-white group-hover/card:text-blue-300">{book.title}</h2>
+                <p className="line-clamp-2 text-sm text-white/50">{book.author}</p>
                 <div className="flex items-center gap-2">
                   {book.inProgress ? (
                     <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-blue-300">Reading</span>
@@ -129,7 +129,7 @@ export function Bookshelf({ books }: { books: BookSummary[] }) {
                     <Stars rating={book.rating} />
                   )}
                 </div>
-                {book.excerpt && <p className="line-clamp-2 pt-1 font-serif text-[13px] italic leading-relaxed text-white/50">{book.excerpt}</p>}
+                {book.excerpt && <p className="pt-1 font-serif text-[13px] italic leading-relaxed text-white/50">{book.excerpt}</p>}
               </div>
             </Link>
           </li>
