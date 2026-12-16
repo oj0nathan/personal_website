@@ -2,14 +2,17 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowDownUp, Atom, BookOpen, Briefcase, Brain, GraduationCap, Landmark, Library, LineChart, Shuffle, Sparkles } from "lucide-react"
+import { ArrowDownUp, Atom, BookMarked, BookOpen, Briefcase, Brain, GraduationCap, Landmark, Library, LineChart, Shuffle, Sparkles } from "lucide-react"
 import { Book } from "@/components/ui/book"
 import { Stars } from "@/components/books/stars"
 import { SHELVES, byRecent, type BookSummary, type ShelfId } from "@/lib/book-shelves"
 import { cn } from "@/lib/utils"
 
-const ICONS: Record<ShelfId | "all", React.ComponentType<{ className?: string }>> = {
+type Tab = ShelfId | "all" | "reading"
+
+const ICONS: Record<Tab, React.ComponentType<{ className?: string }>> = {
   all: Library,
+  reading: BookMarked,
   finance: LineChart,
   philosophy: Sparkles,
   fiction: BookOpen,
@@ -32,19 +35,28 @@ function shuffled<T>(items: T[]) {
 }
 
 export function Bookshelf({ books }: { books: BookSummary[] }) {
-  const [shelf, setShelf] = React.useState<ShelfId | "all">("all")
+  const [shelf, setShelf] = React.useState<Tab>("all")
   const [sort, setSort] = React.useState<Sort>("recent")
   const [order, setOrder] = React.useState<string[] | null>(null)
 
+  // Books still being read live on their own tab; every other tab shows finished books only.
+  const finished = React.useMemo(() => books.filter((b) => !b.inProgress), [books])
+  const reading = React.useMemo(() => books.filter((b) => b.inProgress), [books])
+
   const counts = React.useMemo(() => {
-    const c: Record<string, number> = { all: books.length }
-    for (const s of SHELVES) c[s.id] = books.filter((b) => b.topics.some((t) => (s.topics as readonly string[]).includes(t))).length
+    const c: Record<string, number> = { all: finished.length, reading: reading.length }
+    for (const s of SHELVES) c[s.id] = finished.filter((b) => b.topics.some((t) => (s.topics as readonly string[]).includes(t))).length
     return c
-  }, [books])
+  }, [finished, reading])
 
   const visible = React.useMemo(() => {
     const def = SHELVES.find((s) => s.id === shelf)
-    const list = def ? books.filter((b) => b.topics.some((t) => (def.topics as readonly string[]).includes(t))) : books
+    const list =
+      shelf === "reading"
+        ? reading
+        : def
+          ? finished.filter((b) => b.topics.some((t) => (def.topics as readonly string[]).includes(t)))
+          : finished
     if (order) {
       const rank = new Map(order.map((slug, i) => [slug, i]))
       return [...list].sort((a, b) => (rank.get(a.slug) ?? 0) - (rank.get(b.slug) ?? 0))
@@ -52,7 +64,7 @@ export function Bookshelf({ books }: { books: BookSummary[] }) {
     if (sort === "rating") return [...list].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || byRecent(a, b))
     if (sort === "title") return [...list].sort((a, b) => a.title.localeCompare(b.title))
     return [...list].sort(byRecent)
-  }, [books, shelf, sort, order])
+  }, [finished, reading, shelf, sort, order])
 
   const chip = (active: boolean) =>
     cn(
@@ -63,9 +75,9 @@ export function Bookshelf({ books }: { books: BookSummary[] }) {
   return (
     <div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Shelves">
-        {(["all", ...SHELVES.map((s) => s.id)] as const).map((id) => {
+        {(["all", "reading", ...SHELVES.map((s) => s.id)] as const).map((id) => {
           const Icon = ICONS[id]
-          const label = id === "all" ? "All Books" : SHELVES.find((s) => s.id === id)!.label
+          const label = id === "all" ? "All Books" : id === "reading" ? "Currently Reading" : SHELVES.find((s) => s.id === id)!.label
           return (
             <button key={id} type="button" aria-pressed={shelf === id} onClick={() => setShelf(id)} className={chip(shelf === id)}>
               <Icon className="size-4" />
@@ -117,7 +129,7 @@ export function Bookshelf({ books }: { books: BookSummary[] }) {
                     <Stars rating={book.rating} />
                   )}
                 </div>
-                {book.excerpt && <p className="line-clamp-2 pt-1 text-[13px] leading-relaxed text-white/40">{book.excerpt}</p>}
+                {book.excerpt && <p className="line-clamp-2 pt-1 font-serif text-[13px] italic leading-relaxed text-white/50">{book.excerpt}</p>}
               </div>
             </Link>
           </li>

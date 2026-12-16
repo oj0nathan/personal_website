@@ -1,5 +1,6 @@
 import data from "./books.json"
 import { byRecent, plain, type Book, type BookSummary } from "./book-shelves"
+import { TAGLINES } from "./book-taglines"
 
 // lib/books.json is exported from Jonathan's Notion library (https://joholibrary.notion.site):
 // titles, ratings, topics, finish dates and full reviews, with covers saved to public/books.
@@ -8,6 +9,7 @@ import { byRecent, plain, type Book, type BookSummary } from "./book-shelves"
 export const books = data as Book[]
 
 function excerpt(book: Book) {
+  if (TAGLINES[book.slug]) return TAGLINES[book.slug]
   // Books still being read only have working notes, not a review worth quoting.
   if (book.inProgress) return ""
   const first = book.review.find((b) => b.type === "p" && plain(b.text).trim().length > 40)
