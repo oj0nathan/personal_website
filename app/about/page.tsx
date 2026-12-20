@@ -6,6 +6,8 @@ import { CoffeePourMenu, type CoffeeItem } from "@/components/ui/coffee-pour-men
 import { ArrowLeft } from "lucide-react"
 import { AnimatedHighlight, AnimatedBoxHighlight } from "@/components/ui/animated-highlight"
 import ScrollAdventure, { type ScrollAdventureSection } from "@/components/ui/animated-scroll"
+import { SkillGroups } from "@/components/about/skills"
+import { DeskScene } from "@/components/about/desk-scene"
 
 function Chapter({ index, label, children }: { index: string; label: string; children: ReactNode }) {
   return (
@@ -181,10 +183,28 @@ const sections: ScrollAdventureSection[] = [
   },
   {
     imageSide: "right",
+    // Me at my desk, with the toolbox growing as a glowing timeline on the monitor.
+    visual: (
+      <div className="absolute inset-y-0 left-1/2 flex w-[calc(100vw-3rem)] -translate-x-1/2 items-center md:w-[min(47vw,760px)]">
+        <DeskScene />
+      </div>
+    ),
+    content: (
+      <Chapter index="04" label="Skills">
+        {/* Phones need the room for the full list: the chapter label already names the section there. */}
+        <h2 className="hidden font-serif text-3xl tracking-tight text-white md:block md:text-5xl xl:text-6xl">
+          My <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-blue-500">toolbox</span>
+        </h2>
+        <SkillGroups />
+      </Chapter>
+    ),
+  },
+  {
+    imageSide: "left",
     images: [{ src: "/images/about-mountain.png", alt: "Jonathan at Cradle Mountain", position: "30% 75%" }],
     visual: <LatteMoment />,
     content: (
-      <Chapter index="04" label="Let's talk">
+      <Chapter index="05" label="Let's talk">
         <p className={prose}>
           Feel free to connect, have a conversation, or{" "}
           <AnimatedHighlight color="blue" delay={0.45}>
